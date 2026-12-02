@@ -155,11 +155,11 @@ For every Kubernetes Flux cluster repository. Supports both layouts: `dev/` + `p
 
 **Release age:** Docker updates whose registry publishes no release timestamp (ghcr.io, quay.io, registry.k8s.io, ...) skip the 3-day `minimumReleaseAge` wait instead of staying pending forever. They still never auto-merge.
 
-**Auto-merge:** PRs that auto-merge receive an `automerge` label. Only dev/staging auto-merges; production always gets a PR for a human to merge. The app-template chart is excluded and `pgbouncer` never auto-merges.
+**Auto-merge:** PRs that auto-merge receive an `automerge` label. Dev/staging auto-merges internal images. Production only auto-merges `mailerlitehub/containers` images, once the release is a day old, so a weekly release reaches dev on day D and production on day D+1. Everything else in production gets a PR for a human to merge. Merges happen only in working hours (UTC): dev/staging Monday to Friday 09:00-16:00, production Monday to Thursday 09:00-15:00. The app-template chart is excluded and `pgbouncer` never auto-merges.
 
 | Update type | dev / staging | production |
 |-------------|---------------|------------|
-| Internal Docker patch / minor / digest | Auto-merge on weekdays once checks pass | PR only |
+| Internal Docker patch / minor / digest | Auto-merge, weekdays 09:00-16:00 UTC, once checks pass | `mailerlitehub/containers`: auto-merge after 1 day, Mon-Thu 09:00-15:00 UTC. Others: PR only |
 | Internal Docker major | PR only | PR only |
 | External | PR only | PR only |
 
